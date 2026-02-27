@@ -1,0 +1,1977 @@
+# TimeLine 2026 - 年度倒计时可视化平台
+
+## 项目概述
+
+一个简洁、现代的 Web 应用，帮助用户追踪 2026 年度的重要时间节点：中国法定节假日和各类职业资格考试。采用卡片式时间线布局，通过直观的倒计时可视化，帮助备考人群和职场人士规划年度时间。
+
+**核心价值**：
+- 一目了然的时间进度感知
+- 减少对重要日期的焦虑感
+- 温暖鼓励的使用体验
+
+**目标用户**：
+- 备考人群（教师资格、CPA、司法考试、建筑师等）
+- 职场人士（规划假期、工作节奏）
+- 学生群体（考试日程管理）
+
+---
+
+## 技术栈
+
+| 层面 | 技术选型 | 说明 |
+|-----|---------|------|
+| 框架 | Next.js 14 (App Router) | SSR/SSG 支持，SEO 友好 |
+| 语言 | TypeScript 5.x | 类型安全 |
+| 样式 | Tailwind CSS 3.x + CSS Variables | 原子化 CSS + 主题变量 |
+| 状态 | Zustand | 轻量级状态管理 |
+| 图标 | Lucide React | 一致的图标风格 |
+| 动画 | Framer Motion | 流畅的过渡动画 |
+| 存储 | LocalStorage | 用户偏好持久化 |
+| 部署 | Vercel | 自动部署 |
+
+**目录结构**：
+```
+src/
+├── app/
+│   ├── layout.tsx          # 根布局
+│   ├── page.tsx            # 首页
+│   └── globals.css         # 全局样式
+├── components/
+│   ├── layout/
+│   │   ├── Header.tsx      # 顶部导航
+│   │   └── Footer.tsx      # 底部信息
+│   ├── events/
+│   │   ├── EventCard.tsx   # 事件卡片
+│   │   ├── EventTimeline.tsx # 时间线容器
+│   │   └── EventFilters.tsx  # 筛选器
+│   ├── common/
+│   │   ├── CountdownNumber.tsx # 倒计时数字
+│   │   ├── StatusBadge.tsx     # 状态标签
+│   │   ├── ProgressBar.tsx     # 进度条
+│   │   └── SearchInput.tsx     # 搜索框
+│   └── modals/
+│       ├── EventDetailModal.tsx  # 事件详情弹窗
+│       └── AddEventModal.tsx     # 添加自定义事件弹窗
+├── hooks/
+│   ├── useCountdown.ts     # 倒计时计算
+│   ├── useLocalStorage.ts  # 本地存储
+│   └── useMediaQuery.ts    # 响应式检测
+├── store/
+│   └── useStore.ts         # 全局状态
+├── data/
+│   ├── holidays.ts         # 节假日数据
+│   ├── exams.ts            # 考试数据
+│   └── civilService.ts     # 公务员考试数据（国考/省考/市考）
+├── types/
+│   └── index.ts            # 类型定义
+└── utils/
+    ├── dateUtils.ts        # 日期计算
+    └── constants.ts        # 常量定义
+```
+
+---
+
+## 功能需求
+
+### Feature 1: 首页时间线展示
+
+**描述**：首页展示所有节假日和考试的时间线，按时间顺序排列，已结束的事件可折叠。
+
+**验收标准**：
+- [ ] 页面加载后显示所有事件的时间线
+- [ ] 事件按日期升序排列（最近的在前）
+- [ ] 已结束的事件显示在顶部"已结束"折叠区域内
+- [ ] 默认折叠已结束区域，可点击展开
+- [ ] 即将到来的事件（7天内）有特殊视觉强调
+- [ ] 每个事件卡片显示：名称、剩余天数/周数、日期、状态标签
+
+**UI 规格**：
+
+```
+页面布局 (max-width: 1200px, 居中):
+┌─────────────────────────────────────────────────────────────┐
+│  Header (height: 64px, sticky top)                          │
+├─────────────────────────────────────────────────────────────┤
+│  Hero Section (padding: 48px 24px)                          │
+│  ┌─────────────────────────────────────────────────────┐    │
+│  │  标题: "Timeline 2026"                               │    │
+│  │  副标题: "光阴似箭，日月如梭..."                      │    │
+│  │  年度进度条: [████████░░░░░░░░] 15%                 │    │
+│  └─────────────────────────────────────────────────────┘    │
+├─────────────────────────────────────────────────────────────┤
+│  Filter Bar (height: 56px, sticky below header)             │
+│  [全部] [节假日] [考试] [收藏]  |  [🔍 搜索框]              │
+├─────────────────────────────────────────────────────────────┤
+│  Main Content (padding: 24px)                               │
+│                                                             │
+│  ┌─ 已结束 (可折叠) ─────────────────────────┐              │
+│  │  [元旦] [春节]                            │ (collapsed)  │
+│  └───────────────────────────────────────────┘              │
+│                                                             │
+│  ┌─ 即将到来 (7天内) ────────────────────────┐              │
+│  │  🔥 教师资格笔试 - 9天                    │              │
+│  └───────────────────────────────────────────┘              │
+│                                                             │
+│  ┌─ Q1 目标 ────────────────────────────────┐               │
+│  │  [事件卡片] [事件卡片] [事件卡片]         │              │
+│  └───────────────────────────────────────────┘              │
+│                                                             │
+│  ┌─ Q2 目标 ────────────────────────────────┐               │
+│  │  [事件卡片] [事件卡片] ...                │              │
+│  └───────────────────────────────────────────┘              │
+│                                                             │
+├─────────────────────────────────────────────────────────────┤
+│  Footer (height: 80px)                                      │
+│  关于 | 反馈 | GitHub | © 2026                              │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+### Feature 2: 事件卡片组件 (EventCard)
+
+**描述**：可复用的事件卡片组件，展示单个节假日或考试信息。
+
+**Props 定义**：
+```typescript
+interface EventCardProps {
+  event: Event;
+  variant: 'default' | 'compact' | 'urgent';
+  showFavorite?: boolean;
+  onClick?: () => void;
+}
+
+interface Event {
+  id: string;
+  name: string;
+  type: 'holiday' | 'exam';
+  category?: string;        // 考试类别（财务、建筑、教育、公务员等）
+  subCategory?: string;     // 子类别（国考、省考、市考等）
+  date: string;             // ISO 格式日期
+  endDate?: string;         // 多日事件结束日期
+  duration?: number;        // 放假天数
+  quarter: 'Q1' | 'Q2' | 'Q3' | 'Q4';
+  quote: string;            // 励志文案
+  icon?: string;            // emoji 图标
+  officialUrl?: string;     // 官方链接
+  description?: string;     // 详细描述
+  provinces?: string[];     // 适用省份（省考）
+  cities?: string[];        // 适用城市（市考）
+}
+```
+
+**验收标准**：
+- [ ] 卡片显示事件名称（最多2行，超出省略）
+- [ ] 卡片显示大号倒计时数字（剩余天数）
+- [ ] 卡片显示辅助时间信息（剩余周数+天数）
+- [ ] 卡片显示具体日期（格式：X月X日）
+- [ ] 节假日显示放假天数标签
+- [ ] 卡片右上角显示季度标签（Q1-Q4）
+- [ ] 已结束事件显示灰色样式 + "已结束"标签
+- [ ] 7天内事件显示红色边框 + 火焰图标
+- [ ] 点击卡片展开详情弹窗
+- [ ] 鼠标悬停有微妙上浮效果（translateY: -4px）
+
+**UI 规格**：
+
+```
+卡片尺寸 (desktop):
+  width: 320px
+  height: 180px
+  border-radius: 16px
+  padding: 20px
+
+卡片尺寸 (mobile):
+  width: 100%
+  min-height: 140px
+  padding: 16px
+
+样式细节:
+  background: var(--card-bg)
+  border: 1px solid var(--border-color)
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08)
+  transition: all 0.2s ease
+
+  hover 状态:
+    transform: translateY(-4px)
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12)
+
+内部布局:
+┌────────────────────────────────────┐
+│  🏮 节假日名称              [Q1]  │  <- header (flex)
+├────────────────────────────────────┤
+│                                    │
+│         37                         │  <- 大数字 (等宽字体)
+│        天                          │
+│                                    │
+├────────────────────────────────────┤
+│  剩余 5 周 2 天                    │  <- 辅助信息
+│  4月4日 · 放假3天                  │  <- 日期 + 标签
+└────────────────────────────────────┘
+
+已结束状态:
+  opacity: 0.6
+  倒计时数字显示 "0"
+  标签显示 "已结束"
+
+紧急状态 (7天内):
+  border: 2px solid #EF4444
+  左上角显示 🔥 图标
+  倒计时数字颜色: #EF4444
+```
+
+---
+
+### Feature 3: 筛选与搜索
+
+**描述**：用户可以按类别筛选事件，或通过关键词搜索。
+
+**验收标准**：
+- [ ] 提供主要筛选标签：全部 / 节假日 / 考试 / 公务员 / 收藏
+- [ ] 公务员标签下提供二级筛选：国考 / 省考 / 市考
+- [ ] 当前选中标签有高亮样式
+- [ ] 点击标签立即筛选，无刷新
+- [ ] 搜索框支持实时搜索（输入即筛选）
+- [ ] 搜索范围：事件名称、考试类别、省份名称
+- [ ] 搜索无结果时显示空状态提示
+- [ ] URL 同步筛选状态（?type=exam&category=公务员&subCategory=国考&search=北京）
+
+**UI 规格**：
+
+```
+Filter Bar:
+  height: 56px
+  background: var(--filter-bg)
+  border-bottom: 1px solid var(--border-color)
+  padding: 0 24px
+
+主筛选标签:
+  [全部] [节假日] [考试] [公务员] [收藏]
+
+  公务员下拉菜单 (点击展开):
+    - 全部公务员
+    - 国考
+    - 省考
+    - 市考
+
+标签样式:
+  padding: 8px 16px
+  border-radius: 20px
+  font-size: 14px
+  font-weight: 500
+
+  默认状态:
+    background: transparent
+    color: var(--text-secondary)
+
+  选中状态:
+    background: var(--primary-color)
+    color: white
+
+搜索框:
+  width: 240px (desktop) / 100% (mobile)
+  height: 40px
+  border-radius: 20px
+  padding: 0 16px 0 40px
+  background: var(--input-bg)
+  border: 1px solid var(--border-color)
+
+  placeholder: "搜索考试或节日..."
+  左侧搜索图标 (Lucide Search)
+```
+
+---
+
+### Feature 4: 收藏功能
+
+**描述**：用户可以收藏关注的事件，收藏的事件在"收藏"筛选标签中集中展示。
+
+**验收标准**：
+- [ ] 事件卡片右上角显示收藏图标（心形）
+- [ ] 未收藏状态：空心图标，灰色
+- [ ] 已收藏状态：实心图标，红色
+- [ ] 点击收藏图标切换收藏状态
+- [ ] 收藏状态保存到 LocalStorage
+- [ ] 刷新页面后收藏状态保持
+- [ ] "收藏"筛选标签显示已收藏的事件
+- [ ] 收藏数量在标签旁显示（如：收藏(3)）
+
+**UI 规格**：
+
+```
+收藏按钮:
+  position: absolute
+  top: 12px
+  right: 12px
+  width: 32px
+  height: 32px
+  border-radius: 50%
+  background: rgba(255,255,255,0.8)
+
+  图标大小: 18px
+  未收藏: Lucide Heart (outline, #9CA3AF)
+  已收藏: Lucide Heart (fill, #EF4444)
+
+  hover:
+    background: rgba(255,255,255,1)
+    transform: scale(1.1)
+
+  transition: all 0.15s ease
+```
+
+---
+
+### Feature 5: 深色/浅色模式
+
+**描述**：支持深色和浅色两种主题，用户可切换。
+
+**验收标准**：
+- [ ] Header 右侧显示主题切换按钮
+- [ ] 图标：浅色模式显示月亮，深色模式显示太阳
+- [ ] 点击切换主题，无刷新
+- [ ] 主题偏好保存到 LocalStorage
+- [ ] 刷新页面后保持用户选择的主题
+- [ ] 默认跟随系统偏好（prefers-color-scheme）
+- [ ] 切换时有 200ms 的过渡动画
+
+**CSS 变量定义**：
+
+```css
+/* 浅色模式 */
+:root {
+  --bg-primary: #FAFAFA;
+  --bg-secondary: #F5F5F5;
+  --card-bg: #FFFFFF;
+  --filter-bg: #FFFFFF;
+  --input-bg: #F5F5F5;
+  --text-primary: #1A1A2E;
+  --text-secondary: #6B7280;
+  --text-tertiary: #9CA3AF;
+  --border-color: #E5E7EB;
+  --primary-color: #3B82F6;
+  --accent-color: #EF4444;
+  --success-color: #10B981;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+}
+
+/* 深色模式 */
+[data-theme="dark"] {
+  --bg-primary: #0F0F1A;
+  --bg-secondary: #1A1A2E;
+  --card-bg: #16213E;
+  --filter-bg: #16213E;
+  --input-bg: #1A1A2E;
+  --text-primary: #F9FAFB;
+  --text-secondary: #9CA3AF;
+  --text-tertiary: #6B7280;
+  --border-color: #374151;
+  --primary-color: #60A5FA;
+  --accent-color: #F87171;
+  --success-color: #34D399;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+}
+```
+
+---
+
+### Feature 6: 年度进度条
+
+**描述**：在 Hero 区域显示 2026 年已过去的百分比。
+
+**验收标准**：
+- [ ] 进度条显示当前年份已过百分比
+- [ ] 进度条实时更新（每分钟）
+- [ ] 显示格式：进度条 + 百分比数字
+- [ ] 进度条颜色渐变（从浅蓝到深蓝）
+- [ ] 进度条有微妙的光泽动画效果
+
+**UI 规格**：
+
+```
+容器:
+  margin-top: 24px
+  width: 100%
+  max-width: 400px
+
+进度条轨道:
+  height: 8px
+  border-radius: 4px
+  background: var(--bg-secondary)
+
+进度条填充:
+  height: 100%
+  border-radius: 4px
+  background: linear-gradient(90deg, #3B82F6, #1D4ED8)
+  transition: width 0.5s ease
+
+百分比文字:
+  margin-top: 8px
+  font-size: 14px
+  color: var(--text-secondary)
+  格式: "2026 年已过 15.3%"
+```
+
+---
+
+### Feature 7: 事件详情弹窗
+
+**描述**：点击事件卡片弹出详情弹窗，显示完整信息。
+
+**验收标准**：
+- [ ] 点击卡片弹出模态框
+- [ ] 显示事件完整信息：名称、日期、倒计时、励志文案
+- [ ] 考试类事件显示官方链接按钮
+- [ ] 点击遮罩层或关闭按钮关闭弹窗
+- [ ] ESC 键关闭弹窗
+- [ ] 弹窗有淡入/缩放动画（150ms）
+- [ ] 背景滚动锁定
+
+**UI 规格**：
+
+```
+遮罩层:
+  position: fixed
+  inset: 0
+  background: rgba(0,0,0,0.5)
+  backdrop-filter: blur(4px)
+  z-index: 100
+
+弹窗容器:
+  position: fixed
+  top: 50%
+  left: 50%
+  transform: translate(-50%, -50%)
+  width: 90%
+  max-width: 480px
+  max-height: 80vh
+  overflow-y: auto
+  background: var(--card-bg)
+  border-radius: 24px
+  padding: 32px
+  z-index: 101
+
+内容布局:
+┌────────────────────────────────────┐
+│  [X] 关闭按钮                      │
+│                                    │
+│  🏮  春节                          │
+│  ─────────────────────────────     │
+│                                    │
+│       ┌───────────────┐            │
+│       │      37       │            │
+│       │      天       │            │
+│       └───────────────┘            │
+│                                    │
+│  📅 2026年2月15日 - 2月23日        │
+│  📆 共放假 9 天                     │
+│                                    │
+│  ─────────────────────────────     │
+│                                    │
+│  "与家人团聚，岁岁常欢愉。"        │
+│                                    │
+│  [❤️ 收藏]  [📤 分享]              │
+│                                    │
+└────────────────────────────────────┘
+
+关闭按钮:
+  position: absolute
+  top: 16px
+  right: 16px
+  width: 32px
+  height: 32px
+  border-radius: 50%
+  background: var(--bg-secondary)
+```
+
+---
+
+### Feature 8: 自定义事件添加
+
+**描述**：用户可以添加自己的重要日期（生日、纪念日、自定义目标等）。
+
+**验收标准**：
+- [ ] Header 提供"添加事件"按钮
+- [ ] 点击弹出添加事件表单
+- [ ] 表单字段：事件名称（必填）、日期（必填）、类别（可选）、备注（可选）
+- [ ] 表单验证：名称 2-50 字符，日期不能是过去
+- [ ] 提交后事件显示在时间线中，标记为"自定义"
+- [ ] 自定义事件可删除
+- [ ] 数据保存到 LocalStorage
+
+**UI 规格**：
+
+```
+添加按钮 (Header):
+  padding: 8px 16px
+  border-radius: 8px
+  background: var(--primary-color)
+  color: white
+  font-size: 14px
+  font-weight: 500
+
+  图标: Lucide Plus (16px)
+
+表单字段:
+  事件名称:
+    type: text
+    placeholder: "例如：妈妈生日"
+    maxlength: 50
+    required
+
+  日期:
+    type: date
+    min: 今天
+    required
+
+  类别:
+    type: select
+    options: 生日, 纪念日, 目标, 其他
+
+  备注:
+    type: textarea
+    placeholder: "添加备注（可选）"
+    maxlength: 200
+
+提交按钮:
+  width: 100%
+  height: 48px
+  border-radius: 12px
+  background: var(--primary-color)
+  color: white
+  font-weight: 600
+
+  disabled 状态:
+    opacity: 0.5
+    cursor: not-allowed
+```
+
+---
+
+### Feature 9: 响应式设计
+
+**描述**：适配桌面、平板、手机三种设备。
+
+**断点定义**：
+```css
+/* Mobile First */
+@media (min-width: 640px) { /* tablet */ }
+@media (min-width: 1024px) { /* desktop */ }
+```
+
+**验收标准**：
+
+**Mobile (< 640px)**：
+- [ ] 单列卡片布局
+- [ ] Header 简化，标题居中，按钮放右侧
+- [ ] 筛选标签横向滚动
+- [ ] 搜索框全宽
+- [ ] 底部导航栏（可选）
+
+**Tablet (640px - 1024px)**：
+- [ ] 双列卡片布局
+- [ ] 标准 Header
+- [ ] 筛选标签换行显示
+
+**Desktop (> 1024px)**：
+- [ ] 三列卡片布局
+- [ ] 最大宽度 1200px 居中
+- [ ] 完整功能展示
+
+---
+
+### Feature 10: SEO 与性能
+
+**描述**：优化 SEO 和页面性能。
+
+**验收标准**：
+- [ ] 页面 title: "Timeline 2026 - 年度倒计时可视化"
+- [ ] meta description 设置
+- [ ] Open Graph 标签（分享预览）
+- [ ] 首屏 LCP < 2.5s
+- [ ] 使用 Next.js Image 组件优化图片
+- [ ] 静态数据预渲染（SSG）
+- [ ] 添加 favicon 和 apple-touch-icon
+
+---
+
+### Feature 11: 公务员考试分级搜索
+
+**描述**：支持按国家/省/市三级层级搜索公务员考试，提供地区筛选和级别筛选功能。
+
+**验收标准**：
+- [ ] 筛选栏"公务员"标签提供下拉菜单，支持选择：国考/省考/市考
+- [ ] 提供地区选择器，支持按省份筛选省考和市考
+- [ ] 地区选择器支持搜索省份名称
+- [ ] 选择省份后，市考列表只显示该省份下的城市
+- [ ] URL 同步筛选状态（?type=exam&category=公务员&subCategory=省考&province=广东）
+- [ ] 筛选结果实时更新，无页面刷新
+- [ ] 显示当前筛选条件面包屑（如：公务员 > 省考 > 广东）
+- [ ] 支持清空单个筛选条件或全部重置
+
+**UI 规格**：
+
+```
+公务员下拉菜单:
+  ┌─────────────────────┐
+  │ 全部公务员          │
+  │─────────────────────│
+  │ 🇨🇳 国考            │
+  │ 📍 省考      >      │ <- 悬停展开省份列表
+  │ 🏙️ 市考      >      │ <- 悬停展开城市列表
+  └─────────────────────┘
+
+省考子菜单:
+  ┌─────────────────────┐
+  │ 全部省考            │
+  │─────────────────────│
+  │ 🔍 搜索省份...      │
+  │─────────────────────│
+  │ 北京                │
+  │ 上海                │
+  │ 江苏                │
+  │ 浙江                │
+  │ ...                 │
+  └─────────────────────┘
+
+市考子菜单:
+  ┌─────────────────────┐
+  │ 全部市考            │
+  │─────────────────────│
+  │ 先选择省份          │
+  │ 或                  │
+  │ 🔍 搜索城市...      │
+  │─────────────────────│
+  │ 广州 (广东)         │
+  │ 深圳 (广东)         │
+  └─────────────────────┘
+
+筛选面包屑:
+  [公务员] > [省考] > [广东] [×]
+
+  样式:
+    background: var(--primary-light)
+    padding: 4px 12px
+    border-radius: 16px
+    font-size: 13px
+```
+
+**数据结构更新**：
+
+```typescript
+// 筛选状态
+interface FilterState {
+  type: 'all' | 'holiday' | 'exam' | 'custom' | 'favorite';
+  category?: string;        // 如：公务员
+  subCategory?: string;     // 如：国考、省考、市考
+  province?: string;        // 如：广东
+  city?: string;            // 如：深圳
+  search?: string;
+}
+
+// 地区数据
+export const provinces = [
+  '北京', '上海', '天津', '重庆',
+  '广东', '江苏', '浙江', '山东', '四川', '河南', '河北',
+  '湖南', '湖北', '安徽', '江西', '山西', '陕西', '福建',
+  '辽宁', '吉林', '黑龙江', '内蒙古', '广西', '云南', '贵州',
+  '甘肃', '宁夏', '青海', '新疆', '海南', '西藏'
+];
+
+export const citiesByProvince: Record<string, string[]> = {
+  '广东': ['广州', '深圳'],
+  // 其他省份的城市...
+};
+```
+
+---
+
+### Feature 12: 自定义事件倒计时增强
+
+**描述**：增强自定义事件功能，支持为任意事件创建倒计时，包括个人纪念日、生日、目标日期等。
+
+**验收标准**：
+- [ ] 自定义事件显示在主时间线中，与其他事件样式一致
+- [ ] 自定义事件卡片左上角显示"自定义"标签
+- [ ] 支持设置事件类型：生日、纪念日、目标、其他
+- [ ] 支持设置重复周期：不重复、每年重复（生日/纪念日）
+- [ ] 支持设置提前提醒：1天前、3天前、1周前、不提醒
+- [ ] 自定义事件支持编辑和删除
+- [ ] 重复事件自动计算下一次日期（如：生日每年自动更新）
+- [ ] 事件详情弹窗中显示编辑/删除按钮
+
+**UI 规格**：
+
+```
+添加事件表单增强:
+┌────────────────────────────────────┐
+│  添加自定义事件                    │
+│────────────────────────────────────│
+│                                    │
+│  事件名称 *                        │
+│  ┌────────────────────────────┐   │
+│  │ 例如：妈妈生日              │   │
+│  └────────────────────────────┘   │
+│                                    │
+│  日期 *                            │
+│  ┌────────────────────────────┐   │
+│  │ 📅 2026-03-15              │   │
+│  └────────────────────────────┘   │
+│                                    │
+│  事件类型                          │
+│  ┌────────────────────────────┐   │
+│  │ 🎂 生日  ▼                 │   │
+│  └────────────────────────────┘   │
+│                                    │
+│  重复设置                          │
+│  ○ 不重复                          │
+│  ● 每年重复（适合生日、纪念日）    │
+│                                    │
+│  提前提醒                          │
+│  ┌────────────────────────────┐   │
+│  │ 📅 1周前  ▼                │   │
+│  └────────────────────────────┘   │
+│                                    │
+│  备注                              │
+│  ┌────────────────────────────┐   │
+│  │ 添加备注...                │   │
+│  └────────────────────────────┘   │
+│                                    │
+│  ┌────────────────────────────┐   │
+│  │        添加事件            │   │
+│  └────────────────────────────┘   │
+└────────────────────────────────────┘
+
+自定义事件卡片标识:
+┌────────────────────────────────────┐
+│ [自定义] 🎂 妈妈生日               │
+├────────────────────────────────────┤
+│                                    │
+│         18                         │
+│        天                          │
+│                                    │
+├────────────────────────────────────┤
+│  剩余 2 周 4 天                    │
+│  3月15日 · 每年重复                │
+└────────────────────────────────────┘
+
+事件类型图标:
+  生日: 🎂
+  纪念日: 💕
+  目标: 🎯
+  其他: 📌
+```
+
+**数据结构更新**：
+
+```typescript
+interface CustomEvent extends Event {
+  id: string;
+  name: string;
+  type: 'custom';
+  customType: 'birthday' | 'anniversary' | 'goal' | 'other';
+  date: string;
+  repeat: 'none' | 'yearly';
+  reminder: 'none' | '1day' | '3days' | '1week';
+  note?: string;
+  isCustom: true;
+}
+
+// 本地存储 key
+const CUSTOM_EVENTS_KEY = 'timeline_custom_events';
+const FAVORITES_KEY = 'timeline_favorites';
+```
+
+---
+
+## 数据文件
+
+### holidays.ts - 节假日数据
+
+```typescript
+export const holidays: Event[] = [
+  {
+    id: 'new-year-2026',
+    name: '元旦',
+    type: 'holiday',
+    date: '2026-01-01',
+    endDate: '2026-01-03',
+    duration: 3,
+    quarter: 'Q1',
+    quote: '美好的时光总是短暂，期待下一次相逢。',
+    icon: '🎆'
+  },
+  {
+    id: 'spring-festival-2026',
+    name: '春节',
+    type: 'holiday',
+    date: '2026-02-15',
+    endDate: '2026-02-23',
+    duration: 9,
+    quarter: 'Q1',
+    quote: '与家人团聚，岁岁常欢愉。',
+    icon: '🧧'
+  },
+  {
+    id: 'qingming-2026',
+    name: '清明节',
+    type: 'holiday',
+    date: '2026-04-04',
+    endDate: '2026-04-06',
+    duration: 3,
+    quarter: 'Q2',
+    quote: '去拥抱自然，感受生活的炽热。',
+    icon: '🌸'
+  },
+  {
+    id: 'labor-day-2026',
+    name: '劳动节',
+    type: 'holiday',
+    date: '2026-05-01',
+    endDate: '2026-05-05',
+    duration: 5,
+    quarter: 'Q2',
+    quote: '去拥抱自然，感受生活的炽热。',
+    icon: '🌻'
+  },
+  {
+    id: 'dragon-boat-2026',
+    name: '端午节',
+    type: 'holiday',
+    date: '2026-06-19',
+    endDate: '2026-06-21',
+    duration: 3,
+    quarter: 'Q2',
+    quote: '去拥抱自然，感受生活的炽热。',
+    icon: '🐉'
+  },
+  {
+    id: 'mid-autumn-2026',
+    name: '中秋节',
+    type: 'holiday',
+    date: '2026-09-25',
+    endDate: '2026-09-27',
+    duration: 3,
+    quarter: 'Q3',
+    quote: '与家人团聚，岁岁常欢愉。',
+    icon: '🥮'
+  },
+  {
+    id: 'national-day-2026',
+    name: '国庆节',
+    type: 'holiday',
+    date: '2026-10-01',
+    endDate: '2026-10-07',
+    duration: 7,
+    quarter: 'Q4',
+    quote: '与家人团聚，岁岁常欢愉。',
+    icon: '🇨🇳'
+  }
+];
+```
+
+### exams.ts - 考试数据（部分示例）
+
+```typescript
+export const exams: Event[] = [
+  {
+    id: 'teacher-cert-spring-2026',
+    name: '2026年上半年中小学教师资格（笔试）',
+    type: 'exam',
+    category: '教育',
+    date: '2026-03-07',
+    quarter: 'Q1',
+    quote: '提笔征战四方，合笔谈笑清风。',
+    officialUrl: 'https://ntce.neea.edu.cn/'
+  },
+  {
+    id: 'consulting-engineer-2026',
+    name: '工程咨询（投资）专业技术人员职业资格',
+    type: 'exam',
+    category: '工程',
+    date: '2026-04-11',
+    endDate: '2026-04-12',
+    quarter: 'Q1',
+    quote: '乾坤未定，你我皆是黑马！'
+  },
+  {
+    id: 'health-professional-2026',
+    name: '卫生专业技术资格（初级、中级）',
+    type: 'exam',
+    category: '医疗',
+    date: '2026-04-11',
+    endDate: '2026-04-26',
+    quarter: 'Q2',
+    quote: '乾坤未定，你我皆是黑马！'
+  },
+  {
+    id: 'architect-level1-2026',
+    name: '注册建筑师（一级）',
+    type: 'exam',
+    category: '建筑',
+    date: '2026-05-16',
+    endDate: '2026-05-23',
+    quarter: 'Q2',
+    quote: '逢考必过，前程似锦！'
+  },
+  {
+    id: 'architect-level2-2026',
+    name: '注册建筑师（二级）',
+    type: 'exam',
+    category: '建筑',
+    date: '2026-05-16',
+    endDate: '2026-05-17',
+    quarter: 'Q2',
+    quote: '逢考必过，前程似锦！'
+  },
+  {
+    id: 'senior-accountant-2026',
+    name: '会计专业技术资格（高级）',
+    type: 'exam',
+    category: '财务',
+    date: '2026-05-16',
+    quarter: 'Q2',
+    quote: '金榜题名，成功上岸！'
+  },
+  {
+    id: 'teacher-cert-interview-spring-2026',
+    name: '2026年上半年中小学教师资格（面试）',
+    type: 'exam',
+    category: '教育',
+    date: '2026-05-16',
+    endDate: '2026-05-17',
+    quarter: 'Q2',
+    quote: '金榜题名，成功上岸！',
+    officialUrl: 'https://ntce.neea.edu.cn/'
+  },
+  {
+    id: 'junior-accountant-2026',
+    name: '会计专业技术资格（初级）',
+    type: 'exam',
+    category: '财务',
+    date: '2026-05-16',
+    endDate: '2026-05-18',
+    quarter: 'Q2',
+    quote: '提笔征战四方，合笔谈笑清风。'
+  },
+  {
+    id: 'securities-2026',
+    name: '证券从业资格（统一）考试',
+    type: 'exam',
+    category: '金融',
+    date: '2026-05-16',
+    quarter: 'Q2',
+    quote: '乾坤未定，你我皆是黑马！'
+  },
+  {
+    id: 'social-worker-2026',
+    name: '社会工作者职业资格（初级、中级、高级）',
+    type: 'exam',
+    category: '社会服务',
+    date: '2026-05-23',
+    endDate: '2026-05-24',
+    quarter: 'Q2',
+    quote: '乾坤未定，你我皆是黑马！'
+  },
+  {
+    id: 'software-qualification-spring-2026',
+    name: '计算机技术与软件专业技术资格',
+    type: 'exam',
+    category: 'IT',
+    date: '2026-05-23',
+    endDate: '2026-05-26',
+    quarter: 'Q2',
+    quote: '乾坤未定，你我皆是黑马！'
+  },
+  {
+    id: 'actuary-spring-2026',
+    name: '精算师',
+    type: 'exam',
+    category: '金融',
+    date: '2026-05-23',
+    endDate: '2026-05-27',
+    quarter: 'Q2',
+    quote: '逢考必过，前程似锦！'
+  },
+  {
+    id: 'fund-practitioner-2026',
+    name: '基金从业人员资格考试',
+    type: 'exam',
+    category: '金融',
+    date: '2026-05-23',
+    quarter: 'Q2',
+    quote: '提笔征战四方，合笔谈笑清风。'
+  },
+  {
+    id: 'cpa-professional-2026',
+    name: '注册会计师（专业阶段）',
+    type: 'exam',
+    category: '财务',
+    date: '2026-08-29',
+    endDate: '2026-08-30',
+    quarter: 'Q3',
+    quote: '提笔征战四方，合笔谈笑清风。',
+    officialUrl: 'https://cpaexam.cicpa.org.cn/'
+  },
+  {
+    id: 'cpa-comprehensive-2026',
+    name: '注册会计师（综合阶段）',
+    type: 'exam',
+    category: '财务',
+    date: '2026-08-30',
+    quarter: 'Q3',
+    quote: '乾坤未定，你我皆是黑马！',
+    officialUrl: 'https://cpaexam.cicpa.org.cn/'
+  },
+  {
+    id: 'construction-division-1-2026',
+    name: '建造师（一级）',
+    type: 'exam',
+    category: '建筑',
+    date: '2026-09-12',
+    endDate: '2026-09-13',
+    quarter: 'Q3',
+    quote: '金榜题名，成功上岸！'
+  },
+  {
+    id: 'cost-engineer-2026',
+    name: '造价工程师（一级）',
+    type: 'exam',
+    category: '建筑',
+    date: '2026-10-17',
+    endDate: '2026-10-18',
+    quarter: 'Q4',
+    quote: '逢考必过，前程似锦！'
+  },
+  {
+    id: 'legal-profession-subjective-2026',
+    name: '法律职业资格（主观题）',
+    type: 'exam',
+    category: '法律',
+    date: '2026-10-18',
+    quarter: 'Q4',
+    quote: '逢考必过，前程似锦！'
+  },
+  {
+    id: 'software-qualification-fall-2026',
+    name: '计算机软考（下半年）',
+    type: 'exam',
+    category: 'IT',
+    date: '2026-10-24',
+    endDate: '2026-10-27',
+    quarter: 'Q4',
+    quote: '乾坤未定，你我皆是黑马！'
+  },
+  {
+    id: 'pharmacist-2026',
+    name: '执业药师（药学、中药学）',
+    type: 'exam',
+    category: '医疗',
+    date: '2026-10-31',
+    endDate: '2026-11-01',
+    quarter: 'Q4',
+    quote: '乾坤未定，你我皆是黑马！'
+  },
+  {
+    id: 'tax-agent-2026',
+    name: '税务师',
+    type: 'exam',
+    category: '财务',
+    date: '2026-11-14',
+    endDate: '2026-11-15',
+    quarter: 'Q4',
+    quote: '金榜题名，成功上岸！'
+  },
+  {
+    id: 'tour-guide-2026',
+    name: '导游资格',
+    type: 'exam',
+    category: '旅游',
+    date: '2026-11-21',
+    quarter: 'Q4',
+    quote: '提笔征战四方，合笔谈笑清风。'
+  },
+  {
+    id: 'teacher-cert-interview-fall-2026',
+    name: '2026年下半年中小学教师资格（面试）',
+    type: 'exam',
+    category: '教育',
+    date: '2026-12-05',
+    endDate: '2026-12-06',
+    quarter: 'Q4',
+    quote: '提笔征战四方，合笔谈笑清风。',
+    officialUrl: 'https://ntce.neea.edu.cn/'
+  },
+
+  // ========== 公务员考试 ==========
+
+  // 国家公务员考试（国考）
+  {
+    id: 'national-civil-service-2026',
+    name: '中央机关及其直属机构考试录用公务员（国考）',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '国考',
+    date: '2026-11-29',
+    quarter: 'Q4',
+    quote: '为人民服务，从考上开始！',
+    officialUrl: 'http://www.scs.gov.cn/',
+    description: '中央机关及其直属机构公务员招录考试'
+  },
+  {
+    id: 'national-civil-service-application-2026',
+    name: '国考报名（2027年度）',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '国考',
+    date: '2026-10-15',
+    endDate: '2026-10-24',
+    quarter: 'Q4',
+    quote: '机会总是留给有准备的人！',
+    officialUrl: 'http://www.scs.gov.cn/',
+    description: '国考网上报名时间'
+  },
+
+  // 省级公务员考试（省考）- 多省联考
+  {
+    id: 'provincial-civil-service-joint-2026-spring',
+    name: '多省公务员联考（上半年）',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-03-15',
+    quarter: 'Q1',
+    quote: '脚踏实地，服务一方！',
+    description: '河南、河北、湖南、湖北、安徽、江西、山西、陕西、福建、内蒙古、黑龙江、吉林、辽宁、贵州、云南、甘肃、宁夏、青海、新疆、广西等',
+    provinces: ['河南', '河北', '湖南', '湖北', '安徽', '江西', '山西', '陕西', '福建', '内蒙古', '黑龙江', '吉林', '辽宁', '贵州', '云南', '甘肃', '宁夏', '青海', '新疆', '广西']
+  },
+  {
+    id: 'provincial-civil-service-joint-2026-application-spring',
+    name: '省考联考报名（上半年）',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-02-10',
+    endDate: '2026-02-17',
+    quarter: 'Q1',
+    quote: '早准备，早上岸！',
+    description: '各省报名时间略有不同，请关注各省人事考试网'
+  },
+
+  // 单独组织省考
+  {
+    id: 'provincial-civil-service-beijing-2026',
+    name: '北京市公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-02-22',
+    quarter: 'Q1',
+    quote: '首都服务，使命光荣！',
+    officialUrl: 'http://rsj.beijing.gov.cn/',
+    provinces: ['北京']
+  },
+  {
+    id: 'provincial-civil-service-shanghai-2026',
+    name: '上海市公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-01-11',
+    quarter: 'Q1',
+    quote: '卓越上海，精彩人生！',
+    officialUrl: 'http://rsj.sh.gov.cn/',
+    provinces: ['上海']
+  },
+  {
+    id: 'provincial-civil-service-jiangsu-2026',
+    name: '江苏省公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-03-08',
+    quarter: 'Q1',
+    quote: '强富美高，服务江苏！',
+    officialUrl: 'http://hrss.jiangsu.gov.cn/',
+    provinces: ['江苏']
+  },
+  {
+    id: 'provincial-civil-service-zhejiang-2026',
+    name: '浙江省公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-02-08',
+    quarter: 'Q1',
+    quote: '走在前列，干在实处！',
+    officialUrl: 'http://rlsbt.zj.gov.cn/',
+    provinces: ['浙江']
+  },
+  {
+    id: 'provincial-civil-service-shandong-2026',
+    name: '山东省公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-03-15',
+    quarter: 'Q1',
+    quote: '好客山东，服务人民！',
+    officialUrl: 'http://hrss.shandong.gov.cn/',
+    provinces: ['山东']
+  },
+  {
+    id: 'provincial-civil-service-guangdong-2026',
+    name: '广东省公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-03-16',
+    quarter: 'Q1',
+    quote: '先行示范，服务湾区！',
+    officialUrl: 'http://hrss.gd.gov.cn/',
+    provinces: ['广东']
+  },
+  {
+    id: 'provincial-civil-service-sichuan-2026',
+    name: '四川省公务员考试（上半年）',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-03-15',
+    quarter: 'Q1',
+    quote: '天府之国，服务巴蜀！',
+    officialUrl: 'http://rst.sc.gov.cn/',
+    provinces: ['四川']
+  },
+  {
+    id: 'provincial-civil-service-sichuan-2026-fall',
+    name: '四川省公务员考试（下半年）',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-10-26',
+    quarter: 'Q4',
+    quote: '天府之国，服务巴蜀！',
+    officialUrl: 'http://rst.sc.gov.cn/',
+    provinces: ['四川']
+  },
+  {
+    id: 'provincial-civil-service-chongqing-2026',
+    name: '重庆市公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-03-16',
+    quarter: 'Q1',
+    quote: '山城服务，勇攀高峰！',
+    officialUrl: 'http://rlsbj.cq.gov.cn/',
+    provinces: ['重庆']
+  },
+  {
+    id: 'provincial-civil-service-tianjin-2026',
+    name: '天津市公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-03-15',
+    quarter: 'Q1',
+    quote: '津门服务，追求卓越！',
+    officialUrl: 'http://hrss.tj.gov.cn/',
+    provinces: ['天津']
+  },
+  {
+    id: 'provincial-civil-service-shenzhen-2026',
+    name: '深圳市公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '市考',
+    date: '2026-01-04',
+    quarter: 'Q1',
+    quote: '特区服务，创新引领！',
+    officialUrl: 'http://hrss.sz.gov.cn/',
+    provinces: ['广东'],
+    cities: ['深圳']
+  },
+  {
+    id: 'provincial-civil-service-guangzhou-2026',
+    name: '广州市公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '市考',
+    date: '2026-01-11',
+    quarter: 'Q1',
+    quote: '花城服务，活力无限！',
+    officialUrl: 'http://hrss.gz.gov.cn/',
+    provinces: ['广东'],
+    cities: ['广州']
+  }
+];
+```
+
+### civilService.ts - 公务员考试数据（可选独立文件）
+
+> 注：公务员考试数据也可以放在 exams.ts 中（如上所示），但如果数据量较大，建议独立为 civilService.ts 文件。
+
+```typescript
+import { Event } from '@/types';
+
+// 公务员考试分类
+export type CivilServiceLevel = '国考' | '省考' | '市考';
+
+// 公务员考试数据
+export const civilServiceExams: Event[] = [
+  // 国考
+  {
+    id: 'national-civil-service-2026',
+    name: '中央机关及其直属机构考试录用公务员（国考）',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '国考',
+    date: '2026-11-29',
+    quarter: 'Q4',
+    quote: '为人民服务，从考上开始！',
+    officialUrl: 'http://www.scs.gov.cn/',
+    description: '中央机关及其直属机构公务员招录考试'
+  },
+
+  // 省考 - 多省联考
+  {
+    id: 'provincial-civil-service-joint-2026-spring',
+    name: '多省公务员联考（上半年）',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-03-15',
+    quarter: 'Q1',
+    quote: '脚踏实地，服务一方！',
+    description: '河南、河北、湖南、湖北、安徽、江西、山西、陕西、福建、内蒙古、黑龙江、吉林、辽宁、贵州、云南、甘肃、宁夏、青海、新疆、广西等',
+    provinces: ['河南', '河北', '湖南', '湖北', '安徽', '江西', '山西', '陕西', '福建', '内蒙古', '黑龙江', '吉林', '辽宁', '贵州', '云南', '甘肃', '宁夏', '青海', '新疆', '广西']
+  },
+
+  // 省考 - 单独组织
+  {
+    id: 'provincial-civil-service-beijing-2026',
+    name: '北京市公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-02-22',
+    quarter: 'Q1',
+    quote: '首都服务，使命光荣！',
+    officialUrl: 'http://rsj.beijing.gov.cn/',
+    provinces: ['北京']
+  },
+  {
+    id: 'provincial-civil-service-shanghai-2026',
+    name: '上海市公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-01-11',
+    quarter: 'Q1',
+    quote: '卓越上海，精彩人生！',
+    officialUrl: 'http://rsj.sh.gov.cn/',
+    provinces: ['上海']
+  },
+  {
+    id: 'provincial-civil-service-jiangsu-2026',
+    name: '江苏省公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-03-08',
+    quarter: 'Q1',
+    quote: '强富美高，服务江苏！',
+    officialUrl: 'http://hrss.jiangsu.gov.cn/',
+    provinces: ['江苏']
+  },
+  {
+    id: 'provincial-civil-service-zhejiang-2026',
+    name: '浙江省公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-02-08',
+    quarter: 'Q1',
+    quote: '走在前列，干在实处！',
+    officialUrl: 'http://rlsbt.zj.gov.cn/',
+    provinces: ['浙江']
+  },
+  {
+    id: 'provincial-civil-service-shandong-2026',
+    name: '山东省公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-03-15',
+    quarter: 'Q1',
+    quote: '好客山东，服务人民！',
+    officialUrl: 'http://hrss.shandong.gov.cn/',
+    provinces: ['山东']
+  },
+  {
+    id: 'provincial-civil-service-guangdong-2026',
+    name: '广东省公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-03-16',
+    quarter: 'Q1',
+    quote: '先行示范，服务湾区！',
+    officialUrl: 'http://hrss.gd.gov.cn/',
+    provinces: ['广东']
+  },
+  {
+    id: 'provincial-civil-service-sichuan-2026',
+    name: '四川省公务员考试（上半年）',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-03-15',
+    quarter: 'Q1',
+    quote: '天府之国，服务巴蜀！',
+    officialUrl: 'http://rst.sc.gov.cn/',
+    provinces: ['四川']
+  },
+  {
+    id: 'provincial-civil-service-sichuan-2026-fall',
+    name: '四川省公务员考试（下半年）',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-10-26',
+    quarter: 'Q4',
+    quote: '天府之国，服务巴蜀！',
+    officialUrl: 'http://rst.sc.gov.cn/',
+    provinces: ['四川']
+  },
+  {
+    id: 'provincial-civil-service-chongqing-2026',
+    name: '重庆市公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-03-16',
+    quarter: 'Q1',
+    quote: '山城服务，勇攀高峰！',
+    officialUrl: 'http://rlsbj.cq.gov.cn/',
+    provinces: ['重庆']
+  },
+  {
+    id: 'provincial-civil-service-tianjin-2026',
+    name: '天津市公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '省考',
+    date: '2026-03-15',
+    quarter: 'Q1',
+    quote: '津门服务，追求卓越！',
+    officialUrl: 'http://hrss.tj.gov.cn/',
+    provinces: ['天津']
+  },
+
+  // 市考
+  {
+    id: 'provincial-civil-service-shenzhen-2026',
+    name: '深圳市公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '市考',
+    date: '2026-01-04',
+    quarter: 'Q1',
+    quote: '特区服务，创新引领！',
+    officialUrl: 'http://hrss.sz.gov.cn/',
+    provinces: ['广东'],
+    cities: ['深圳']
+  },
+  {
+    id: 'provincial-civil-service-guangzhou-2026',
+    name: '广州市公务员考试',
+    type: 'exam',
+    category: '公务员',
+    subCategory: '市考',
+    date: '2026-01-11',
+    quarter: 'Q1',
+    quote: '花城服务，活力无限！',
+    officialUrl: 'http://hrss.gz.gov.cn/',
+    provinces: ['广东'],
+    cities: ['广州']
+  }
+];
+
+// 按级别筛选
+export const getExamsByLevel = (level: CivilServiceLevel): Event[] => {
+  return civilServiceExams.filter(exam => exam.subCategory === level);
+};
+
+// 按省份筛选
+export const getExamsByProvince = (province: string): Event[] => {
+  return civilServiceExams.filter(exam =>
+    exam.provinces?.includes(province)
+  );
+};
+```
+
+---
+
+## 工具函数
+
+### useCountdown.ts
+
+```typescript
+import { useState, useEffect, useMemo } from 'react';
+
+interface CountdownResult {
+  days: number;
+  weeks: number;
+  remainingDays: number; // 周数后的剩余天数
+  isPast: boolean;
+  formatted: string; // "5 周 2 天"
+}
+
+export function useCountdown(targetDate: string): CountdownResult {
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    // 每分钟更新一次
+    const interval = setInterval(() => setTick(t => t + 1), 60000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return useMemo(() => {
+    const now = new Date();
+    const target = new Date(targetDate);
+    const diffMs = target.getTime() - now.getTime();
+    const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+    const isPast = diffDays < 0;
+    const absDays = Math.abs(diffDays);
+    const weeks = Math.floor(absDays / 7);
+    const remainingDays = absDays % 7;
+
+    return {
+      days: diffDays,
+      weeks,
+      remainingDays,
+      isPast,
+      formatted: diffDays >= 0
+        ? `${weeks} 周 ${remainingDays} 天`
+        : `已过去 ${weeks} 周 ${remainingDays} 天`
+    };
+  }, [targetDate]);
+}
+```
+
+---
+
+## 边缘情况处理
+
+1. **已结束事件**：显示在折叠的"已结束"区域，样式变灰，倒计时为 0
+2. **当天事件**：倒计时显示 "0 天"，标签显示"今天"
+3. **跨年事件**：年份显示完整日期（2026-01-01）
+4. **多日事件**：显示日期范围（X月X日 - X月X日）
+5. **空搜索结果**：显示友好提示"没有找到相关事件"
+6. **无收藏**：收藏筛选显示"还没有收藏任何事件"
+7. **LocalStorage 不可用**：静默降级，不保存用户偏好
+8. **时区处理**：统一使用中国时区 (Asia/Shanghai)
+
+---
+
+## 文件清单
+
+需要创建的文件：
+
+```
+src/
+├── app/
+│   ├── layout.tsx
+│   ├── page.tsx
+│   └── globals.css
+├── components/
+│   ├── layout/
+│   │   ├── Header.tsx
+│   │   └── Footer.tsx
+│   ├── events/
+│   │   ├── EventCard.tsx
+│   │   ├── EventTimeline.tsx
+│   │   └── EventFilters.tsx
+│   ├── common/
+│   │   ├── CountdownNumber.tsx
+│   │   ├── StatusBadge.tsx
+│   │   ├── ProgressBar.tsx
+│   │   └── SearchInput.tsx
+│   └── modals/
+│       ├── EventDetailModal.tsx
+│       └── AddEventModal.tsx
+├── hooks/
+│   ├── useCountdown.ts
+│   ├── useLocalStorage.ts
+│   └── useMediaQuery.ts
+├── store/
+│   └── useStore.ts
+├── data/
+│   ├── holidays.ts
+│   └── exams.ts
+├── types/
+│   └── index.ts
+└── utils/
+    ├── dateUtils.ts
+    └── constants.ts
+```
+
+配置文件：
+- package.json
+- tailwind.config.ts
+- tsconfig.json
+- next.config.js
+- .eslintrc.json
+
+---
+
+## 运行命令
+
+```bash
+# 安装依赖
+npm install
+
+# 开发模式
+npm run dev
+
+# 构建生产版本
+npm run build
+
+# 启动生产服务
+npm start
+
+# 代码检查
+npm run lint
+```
+
+---
+
+## 测试要求
+
+### 单元测试
+
+每个功能完成后，必须编写对应的单元测试：
+
+**测试框架**：Jest + React Testing Library
+
+**覆盖率要求**：
+- 语句覆盖率 (Statements): ≥ 80%
+- 分支覆盖率 (Branches): ≥ 75%
+- 函数覆盖率 (Functions): ≥ 80%
+- 行覆盖率 (Lines): ≥ 80%
+
+**必须测试的内容**：
+
+1. **工具函数测试** (`src/utils/*.ts`)
+   - [ ] `dateUtils.ts`: 日期计算、倒计时计算、时区处理
+   - [ ] `constants.ts`: 常量值验证
+
+2. **Hook 测试** (`src/hooks/*.ts`)
+   - [ ] `useCountdown.ts`: 倒计时计算逻辑、边界情况（当天、已过期）
+   - [ ] `useLocalStorage.ts`: 读取、写入、删除、异常处理
+   - [ ] `useMediaQuery.ts`: 响应式断点检测
+
+3. **组件测试** (`src/components/**/*.tsx`)
+   - [ ] `EventCard.tsx`: 渲染、点击事件、收藏切换、不同状态显示
+   - [ ] `EventFilters.tsx`: 筛选逻辑、标签切换、搜索功能
+   - [ ] `EventTimeline.tsx`: 事件排序、分组显示
+   - [ ] `CountdownNumber.tsx`: 数字格式化、动画
+   - [ ] `StatusBadge.tsx`: 不同状态样式
+   - [ ] `ProgressBar.tsx`: 进度计算、动画
+   - [ ] `EventDetailModal.tsx`: 弹窗打开/关闭、内容显示
+   - [ ] `AddEventModal.tsx`: 表单验证、提交逻辑
+
+4. **状态管理测试** (`src/store/*.ts`)
+   - [ ] `useStore.ts`: 状态更新、筛选逻辑、收藏管理
+
+5. **数据测试** (`src/data/*.ts`)
+   - [ ] `holidays.ts`: 数据结构验证、日期有效性
+   - [ ] `exams.ts`: 数据结构验证、分类正确性
+   - [ ] `civilService.ts`: 分级数据验证、省份/城市映射
+
+**测试文件组织**：
+```
+src/
+├── __tests__/
+│   ├── utils/
+│   │   ├── dateUtils.test.ts
+│   │   └── constants.test.ts
+│   ├── hooks/
+│   │   ├── useCountdown.test.ts
+│   │   ├── useLocalStorage.test.ts
+│   │   └── useMediaQuery.test.ts
+│   ├── components/
+│   │   ├── EventCard.test.tsx
+│   │   ├── EventFilters.test.tsx
+│   │   └── ...
+│   └── store/
+│       └── useStore.test.ts
+```
+
+### 集成测试
+
+**测试场景**：
+
+1. **首页加载流程**
+   - [ ] 页面正常渲染
+   - [ ] 事件数据正确加载
+   - [ ] 年度进度条显示正确
+
+2. **筛选流程**
+   - [ ] 切换筛选标签，列表正确更新
+   - [ ] 搜索关键词，结果正确
+   - [ ] URL 参数同步正确
+
+3. **收藏流程**
+   - [ ] 点击收藏，状态更新
+   - [ ] 刷新页面，收藏状态保持
+   - [ ] 收藏筛选显示正确
+
+4. **自定义事件流程**
+   - [ ] 添加自定义事件成功
+   - [ ] 编辑自定义事件成功
+   - [ ] 删除自定义事件成功
+   - [ ] 重复事件自动更新
+
+5. **主题切换**
+   - [ ] 切换深色/浅色模式
+   - [ ] 刷新后主题保持
+   - [ ] 跟随系统偏好
+
+### E2E 测试
+
+**测试框架**：Playwright
+
+**关键用户流程**：
+
+1. **用户首次访问**
+   - [ ] 访问首页，看到所有事件
+   - [ ] 查看年度进度
+   - [ ] 点击事件卡片查看详情
+
+2. **用户筛选考试**
+   - [ ] 选择"公务员"筛选
+   - [ ] 选择"省考"
+   - [ ] 选择省份"广东"
+   - [ ] 验证结果正确
+
+3. **用户管理自定义事件**
+   - [ ] 点击添加事件
+   - [ ] 填写表单
+   - [ ] 提交成功
+   - [ ] 在列表中看到新事件
+   - [ ] 编辑事件
+   - [ ] 删除事件
+
+### 测试命令
+
+```bash
+# 运行所有单元测试
+npm run test
+
+# 运行测试并生成覆盖率报告
+npm run test:coverage
+
+# 运行特定测试文件
+npm run test -- EventCard.test.tsx
+
+# 运行 E2E 测试
+npm run test:e2e
+
+# 运行集成测试
+npm run test:integration
+```
+
+---
+
+## 提交要求
+
+### 提交规范
+
+每个 Feature 完成后，必须创建一个独立的 Git 提交。
+
+**提交消息格式**：
+
+```
+<type>(<scope>): <description>
+
+[optional body]
+
+[optional footer]
+```
+
+**Type 类型**：
+- `feat`: 新功能
+- `fix`: Bug 修复
+- `refactor`: 代码重构
+- `style`: 代码格式（不影响功能）
+- `docs`: 文档更新
+- `test`: 测试相关
+- `chore`: 构建/工具相关
+
+**Scope 范围**：
+- `events`: 事件相关组件
+- `filters`: 筛选功能
+- `ui`: UI 组件
+- `data`: 数据文件
+- `hooks`: 自定义 Hooks
+- `store`: 状态管理
+- `test`: 测试文件
+
+**示例**：
+
+```
+feat(events): 添加事件卡片组件
+
+- 实现 EventCard 基础结构
+- 添加倒计时显示
+- 支持收藏功能
+- 响应式适配
+
+Closes #1
+```
+
+### 提交顺序
+
+按以下顺序提交代码：
+
+1. **初始化提交**
+   ```
+   chore(init): 初始化 Next.js 项目
+   ```
+   - package.json
+   - 配置文件 (tailwind, tsconfig, next.config)
+   - 目录结构
+
+2. **基础组件提交**
+   ```
+   feat(ui): 添加基础 UI 组件
+   ```
+   - CountdownNumber
+   - StatusBadge
+   - ProgressBar
+   - SearchInput
+
+3. **数据层提交**
+   ```
+   feat(data): 添加节假日和考试数据
+   ```
+   - holidays.ts
+   - exams.ts
+   - civilService.ts
+
+4. **核心功能提交** (每个 Feature 一个提交)
+   ```
+   feat(events): 实现事件卡片组件
+   feat(events): 实现时间线展示
+   feat(filters): 实现筛选与搜索功能
+   feat(events): 实现收藏功能
+   feat(ui): 实现深色/浅色模式
+   feat(ui): 实现年度进度条
+   feat(events): 实现事件详情弹窗
+   feat(events): 实现自定义事件添加
+   feat(ui): 实现响应式设计
+   feat(seo): 优化 SEO 与性能
+   feat(filters): 实现公务员考试分级搜索
+   feat(events): 增强自定义事件倒计时功能
+   ```
+
+5. **测试提交** (每个测试类型一个提交)
+   ```
+   test(utils): 添加工具函数单元测试
+   test(hooks): 添加 Hooks 单元测试
+   test(components): 添加组件单元测试
+   test(integration): 添加集成测试
+   test(e2e): 添加 E2E 测试
+   ```
+
+### 验证检查清单
+
+每次提交前，必须通过以下检查：
+
+- [ ] `npm run lint` 无错误
+- [ ] `npm run build` 构建成功
+- [ ] `npm run test` 所有测试通过
+- [ ] 测试覆盖率 ≥ 80%
+- [ ] TypeScript 类型检查通过
+- [ ] 无 console.log 或 debugger 语句
+- [ ] 无未使用的导入
+
+### 自动化 CI 要求
+
+配置 GitHub Actions 自动运行：
+
+```yaml
+# .github/workflows/ci.yml
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run linting
+        run: npm run lint
+
+      - name: Run tests
+        run: npm run test:coverage
+
+      - name: Check coverage
+        run: |
+          if [ $(cat coverage/coverage-summary.json | jq '.total.lines.pct') -lt 80 ]; then
+            echo "Coverage below 80%"
+            exit 1
+          fi
+
+      - name: Build
+        run: npm run build
+```
+
+---
+
+## 完成标准
+
+项目被认为"完成"需要满足以下条件：
+
+### 功能完整性
+- [ ] 所有 12 个 Feature 实现完成
+- [ ] 所有验收标准通过
+- [ ] 边缘情况处理完善
+
+### 质量标准
+- [ ] 单元测试覆盖率 ≥ 80%
+- [ ] 所有测试通过
+- [ ] 无 ESLint 警告
+- [ ] TypeScript 类型检查通过
+- [ ] 构建无错误
+
+### 性能标准
+- [ ] LCP < 2.5s
+- [ ] FID < 100ms
+- [ ] CLS < 0.1
+
+### 提交规范
+- [ ] 所有提交符合规范格式
+- [ ] 提交历史清晰
+- [ ] CI 流程通过

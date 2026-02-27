@@ -1,0 +1,15 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "/Users/ethanwang/real/study/git/long_running_agent_study/claude-quickstarts/autonomous-coding/generations/timeline2026/logs/.08874ef585a31e42f4c6bc1774d059ddd6d6e646-audit.json",
+    "files": [
+        {
+            "date": 1772077391885,
+            "name": "/Users/ethanwang/real/study/git/long_running_agent_study/claude-quickstarts/autonomous-coding/generations/timeline2026/logs/mcp-puppeteer-2026-02-26.log",
+            "hash": "356f47880441d42a1a62de87aadf3be22c6439031848244b3e48eefdc9534143"
+        }
+    ],
+    "hashType": "sha256"
+}

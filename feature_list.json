@@ -1,0 +1,912 @@
+[
+  {
+    "category": "functional",
+    "description": "Homepage loads and displays all events in timeline view sorted by date ascending",
+    "steps": [
+      "Step 1: Open browser and navigate to localhost:3000",
+      "Step 2: Wait for page to fully load",
+      "Step 3: Verify hero section displays 'Timeline 2026' title",
+      "Step 4: Verify annual progress bar is visible and shows percentage",
+      "Step 5: Scroll to main content area",
+      "Step 6: Verify events are displayed in chronological order",
+      "Step 7: Verify both holidays and exams are present"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Past events appear in collapsible 'Ended Events' section at top",
+    "steps": [
+      "Step 1: Navigate to homepage",
+      "Step 2: Locate the 'Ended Events' section at top of timeline",
+      "Step 3: Verify section is collapsed by default",
+      "Step 4: Click on 'Ended Events' header to expand",
+      "Step 5: Verify past events (like元旦 if date passed) are visible",
+      "Step 6: Verify past events have grayed-out styling",
+      "Step 7: Verify countdown shows '已结束' label",
+      "Step 8: Click header again to collapse section"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Upcoming events within 7 days have urgent visual emphasis with fire icon",
+    "steps": [
+      "Step 1: Navigate to homepage",
+      "Step 2: Scan through event cards for urgent events",
+      "Step 3: Verify events within 7 days have red border",
+      "Step 4: Verify fire emoji (🔥) appears in top-left corner",
+      "Step 5: Verify countdown number is colored red (#EF4444)",
+      "Step 6: Hover over urgent card to verify hover effect works"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Event card displays all required information correctly",
+    "steps": [
+      "Step 1: Locate any event card on timeline",
+      "Step 2: Verify event name is displayed (max 2 lines)",
+      "Step 3: Verify large countdown number shows remaining days",
+      "Step 4: Verify auxiliary time info shows weeks + days format",
+      "Step 5: Verify specific date is shown (X月X日 format)",
+      "Step 6: For holidays, verify duration label is visible (e.g., 放假3天)",
+      "Step 7: Verify quarter badge (Q1-Q4) appears in top-right corner"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Event cards are grouped by quarter with section headers",
+    "steps": [
+      "Step 1: Scroll through the timeline",
+      "Step 2: Verify Q1 section exists and displays events in Jan-Mar",
+      "Step 3: Verify Q2 section exists and displays events in Apr-Jun",
+      "Step 4: Verify Q3 section exists and displays events in Jul-Sep",
+      "Step 5: Verify Q4 section exists and displays events in Oct-Dec",
+      "Step 6: Verify section headers are visually distinct"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Event card hover effect triggers smooth animation",
+    "steps": [
+      "Step 1: Locate any event card",
+      "Step 2: Move mouse cursor over the card",
+      "Step 3: Verify card translates upward by 4px (translateY: -4px)",
+      "Step 4: Verify box-shadow increases to more prominent effect",
+      "Step 5: Verify transition is smooth (0.2s ease)",
+      "Step 6: Move mouse away from card",
+      "Step 7: Verify card returns to original position smoothly"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Clicking event card opens detail modal with complete information",
+    "steps": [
+      "Step 1: Find any event card on timeline",
+      "Step 2: Click on the card",
+      "Step 3: Verify modal backdrop appears with blur effect",
+      "Step 4: Verify modal dialog is centered on screen",
+      "Step 5: Verify event name is prominently displayed",
+      "Step 6: Verify countdown number is large and centered",
+      "Step 7: Verify event date range is shown",
+      "Step 8: Verify holiday duration or exam details are visible",
+      "Step 9: Verify motivational quote is displayed",
+      "Step 10: Verify close button (X) is visible in top-right"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Modal can be closed via multiple methods",
+    "steps": [
+      "Step 1: Click an event card to open modal",
+      "Step 2: Press ESC key on keyboard",
+      "Step 3: Verify modal closes immediately",
+      "Step 4: Click same event card again to reopen modal",
+      "Step 5: Click the X close button in top-right corner",
+      "Step 6: Verify modal closes",
+      "Step 7: Click event card to reopen modal",
+      "Step 8: Click anywhere on the backdrop (outside modal)",
+      "Step 9: Verify modal closes",
+      "Step 10: Verify backdrop scroll lock is released"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Modal has fade-in/scale animation on open",
+    "steps": [
+      "Step 1: Click an event card quickly",
+      "Step 2: Observe modal appearance animation",
+      "Step 3: Verify backdrop fades in smoothly",
+      "Step 4: Verify modal dialog scales up from smaller size",
+      "Step 5: Verify animation duration is approximately 150ms",
+      "Step 6: Verify animation easing is smooth"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Exam events show official URL button in modal",
+    "steps": [
+      "Step 1: Find an exam event card (e.g., 教师资格笔试)",
+      "Step 2: Click on the exam card",
+      "Step 3: Verify modal displays exam details",
+      "Step 4: Look for official link button",
+      "Step 5: Verify button text indicates official website",
+      "Step 6: Click on the official link button",
+      "Step 7: Verify link opens in new tab",
+      "Step 8: Verify official website loads correctly"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Filter tabs allow switching between All, Holidays, Exams, Favorites",
+    "steps": [
+      "Step 1: Locate filter bar below header",
+      "Step 2: Verify all filter tabs are visible: 全部, 节假日, 考试, 公务员, 收藏",
+      "Step 3: Note current number of events displayed",
+      "Step 4: Click on '节假日' tab",
+      "Step 5: Verify only holidays are displayed",
+      "Step 6: Verify '节假日' tab is highlighted/active",
+      "Step 7: Click on '考试' tab",
+      "Step 8: Verify only exams are displayed",
+      "Step 9: Verify '考试' tab is highlighted",
+      "Step 10: Click on '全部' tab",
+      "Step 11: Verify all events are displayed again"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Filter selection updates without page refresh",
+    "steps": [
+      "Step 1: Observe current browser URL",
+      "Step 2: Click on '节假日' filter tab",
+      "Step 3: Verify page does NOT reload (no white flash)",
+      "Step 4: Verify events update instantly",
+      "Step 5: Verify URL updates to ?type=holiday",
+      "Step 6: Click on '考试' filter tab",
+      "Step 7: Verify URL updates to ?type=exam",
+      "Step 8: Verify events update instantly again"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Search input filters events in real-time",
+    "steps": [
+      "Step 1: Locate search input in filter bar",
+      "Step 2: Click on search input field",
+      "Step 3: Type '教师' slowly",
+      "Step 4: After each character, verify results update immediately",
+      "Step 5: Verify only events matching '教师' are shown",
+      "Step 6: Clear search input",
+      "Step 7: Verify all events reappear",
+      "Step 8: Type 'CPA'",
+      "Step 9: Verify CPA-related exams appear",
+      "Step 10: Type province name like '广东'",
+      "Step 11: Verify Guangdong civil service exams appear"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Search with no results shows friendly empty state",
+    "steps": [
+      "Step 1: Click on search input field",
+      "Step 2: Type a query that won't match any events (e.g., 'xyz123')",
+      "Step 3: Wait for search to filter",
+      "Step 4: Verify no event cards are displayed",
+      "Step 5: Verify empty state message is visible",
+      "Step 6: Verify message is friendly (e.g., '没有找到相关事件')",
+      "Step 7: Clear search to restore results"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Favorite button toggles state and persists to localStorage",
+    "steps": [
+      "Step 1: Find any event card",
+      "Step 2: Locate heart icon in top-right corner of card",
+      "Step 3: Verify heart is outline (gray) - not favorited",
+      "Step 4: Click on heart icon",
+      "Step 5: Verify heart becomes filled (red)",
+      "Step 6: Refresh browser page (F5 or Cmd+R)",
+      "Step 7: Locate same event card",
+      "Step 8: Verify heart is still filled (red) - favorite persisted",
+      "Step 9: Click heart icon again to unfavorite",
+      "Step 10: Verify heart becomes outline (gray)",
+      "Step 11: Refresh page again",
+      "Step 12: Verify heart remains outline - unfavorite persisted"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Favorites filter shows only favorited events with count",
+    "steps": [
+      "Step 1: Favorite 3 different events by clicking heart icons",
+      "Step 2: Navigate to '收藏' filter tab",
+      "Step 3: Verify tab shows count: '收藏(3)'",
+      "Step 4: Click on '收藏' tab",
+      "Step 5: Verify only the 3 favorited events are displayed",
+      "Step 6: Unfavorite one event from the list",
+      "Step 7: Verify tab updates to '收藏(2)'",
+      "Step 8: Verify list now shows only 2 events",
+      "Step 9: Unfavorite remaining events",
+      "Step 10: Verify empty state message for favorites"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Theme toggle switches between light and dark mode",
+    "steps": [
+      "Step 1: Locate theme toggle button in header (right side)",
+      "Step 2: Note current theme (default or system preference)",
+      "Step 3: Click on theme toggle button",
+      "Step 4: Verify all colors change to opposite theme",
+      "Step 5: Verify background color changes (light ↔ dark)",
+      "Step 6: Verify text color changes (dark ↔ light)",
+      "Step 7: Verify card background changes",
+      "Step 8: Verify transition is smooth (200ms)",
+      "Step 9: Click theme toggle again",
+      "Step 10: Verify theme switches back"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Theme preference persists across page refreshes",
+    "steps": [
+      "Step 1: Click theme toggle to switch to dark mode",
+      "Step 2: Verify dark mode is active",
+      "Step 3: Refresh browser page",
+      "Step 4: Verify dark mode persists (not reverted to light)",
+      "Step 5: Click theme toggle to switch to light mode",
+      "Step 6: Verify light mode is active",
+      "Step 7: Refresh browser page again",
+      "Step 8: Verify light mode persists"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Theme icon updates based on current theme (sun/moon)",
+    "steps": [
+      "Step 1: Observe theme toggle button icon",
+      "Step 2: In light mode, verify moon icon is displayed",
+      "Step 3: Click toggle button",
+      "Step 4: Verify icon changes to sun icon",
+      "Step 5: Click toggle button again",
+      "Step 6: Verify icon changes back to moon icon"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Annual progress bar shows correct percentage of year passed",
+    "steps": [
+      "Step 1: Locate hero section at top of page",
+      "Step 2: Find annual progress bar below title",
+      "Step 3: Verify progress bar has filled portion (colored)",
+      "Step 4: Verify progress bar has unfilled portion (gray)",
+      "Step 5: Note the percentage displayed below bar",
+      "Step 6: Calculate expected percentage: (day_of_year / 365) * 100",
+      "Step 7: Verify displayed percentage matches expected (±1%)",
+      "Step 8: Verify text format: '2026 年已过 XX.X%'"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Progress bar updates automatically every minute",
+    "steps": [
+      "Step 1: Note current progress bar percentage",
+      "Step 2: Wait for 1 minute",
+      "Step 3: Verify progress bar updates (if minute boundary crossed)",
+      "Step 4: Alternatively, change system time and verify update",
+      "Step 5: Verify transition animation is smooth (0.5s ease)"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Progress bar has gradient color effect",
+    "steps": [
+      "Step 1: Inspect progress bar fill element",
+      "Step 2: Verify gradient from light blue (#3B82F6) to dark blue (#1D4ED8)",
+      "Step 3: Verify gradient is horizontal (90deg)",
+      "Step 4: Verify gradient is visually smooth"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Add custom event button opens modal with form",
+    "steps": [
+      "Step 1: Locate 'Add Event' button in header",
+      "Step 2: Click on 'Add Event' button",
+      "Step 3: Verify modal opens with form",
+      "Step 4: Verify form title: '添加自定义事件'",
+      "Step 5: Verify event name input field is present",
+      "Step 6: Verify date picker is present",
+      "Step 7: Verify event type dropdown is present",
+      "Step 8: Verify repeat radio buttons are present",
+      "Step 9: Verify reminder dropdown is present",
+      "Step 10: Verify note textarea is present",
+      "Step 11: Verify submit button is present"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Custom event form validation works correctly",
+    "steps": [
+      "Step 1: Open add event modal",
+      "Step 2: Leave event name empty",
+      "Step 3: Leave date empty",
+      "Step 4: Click submit button",
+      "Step 5: Verify validation error for name is shown",
+      "Step 6: Verify validation error for date is shown",
+      "Step 7: Enter name with 1 character",
+      "Step 8: Verify error shows minimum 2 characters required",
+      "Step 9: Enter valid name (e.g., '妈妈生日')",
+      "Step 10: Select past date (yesterday)",
+      "Step 11: Verify error shows date cannot be in past",
+      "Step 12: Select future date (tomorrow)",
+      "Step 13: Verify date validation passes"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Submitting custom event adds it to timeline",
+    "steps": [
+      "Step 1: Open add event modal",
+      "Step 2: Enter event name: '测试生日'",
+      "Step 3: Select date 30 days from now",
+      "Step 4: Select event type: '生日'",
+      "Step 5: Select repeat: '每年重复'",
+      "Step 6: Select reminder: '1周前'",
+      "Step 7: Enter note: '这是一个测试事件'",
+      "Step 8: Click submit button",
+      "Step 9: Verify modal closes",
+      "Step 10: Scroll through timeline to find new event",
+      "Step 11: Verify '测试生日' event card is displayed",
+      "Step 12: Verify card has '自定义' badge",
+      "Step 13: Verify countdown shows correct days remaining"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Custom events persist to localStorage",
+    "steps": [
+      "Step 1: Add a custom event (as per previous test)",
+      "Step 2: Verify event appears in timeline",
+      "Step 3: Refresh browser page",
+      "Step 4: Locate custom event in timeline",
+      "Step 5: Verify event still appears after refresh",
+      "Step 6: Verify all event details are preserved"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Custom events can be deleted",
+    "steps": [
+      "Step 1: Add a custom event",
+      "Step 2: Click on the custom event card",
+      "Step 3: Verify detail modal opens",
+      "Step 4: Locate delete button in modal",
+      "Step 5: Click delete button",
+      "Step 6: Verify confirmation dialog appears",
+      "Step 7: Confirm deletion",
+      "Step 8: Verify modal closes",
+      "Step 9: Verify event card is removed from timeline",
+      "Step 10: Refresh page",
+      "Step 11: Verify event does not reappear"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Custom events can be edited",
+    "steps": [
+      "Step 1: Add a custom event named '可编辑事件'",
+      "Step 2: Click on the event card",
+      "Step 3: Locate edit button in modal",
+      "Step 4: Click edit button",
+      "Step 5: Verify form opens with existing values pre-filled",
+      "Step 6: Change event name to '已编辑事件'",
+      "Step 7: Update note field",
+      "Step 8: Submit form",
+      "Step 9: Verify modal closes",
+      "Step 10: Verify event name updated in timeline",
+      "Step 11: Click event again to verify note updated"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Repeating yearly events auto-calculate next date",
+    "steps": [
+      "Step 1: Open add event modal",
+      "Step 2: Create event: '我的生日'",
+      "Step 3: Set date to your birthday in 2026",
+      "Step 4: Set repeat to '每年重复'",
+      "Step 5: Submit form",
+      "Step 6: Verify event appears in 2026 timeline",
+      "Step 7: Note: In future years, event should auto-update to next occurrence",
+      "Step 8: Verify event card shows '每年重复' label"
+    ],
+    "passes": true
+  },
+  {
+    "category": "style",
+    "description": "Mobile responsive layout (single column)",
+    "steps": [
+      "Step 1: Open browser DevTools (F12)",
+      "Step 2: Enable device toolbar",
+      "Step 3: Select mobile device (e.g., iPhone 14 - 390px width)",
+      "Step 4: Verify layout adjusts to single column",
+      "Step 5: Verify event cards are full width",
+      "Step 6: Verify header is simplified with title centered",
+      "Step 7: Verify filter tabs are horizontally scrollable",
+      "Step 8: Verify search box is full width"
+    ],
+    "passes": true
+  },
+  {
+    "category": "style",
+    "description": "Tablet responsive layout (two columns)",
+    "steps": [
+      "Step 1: Resize browser to 768px width (tablet)",
+      "Step 2: Verify event cards display in 2-column grid",
+      "Step 3: Verify spacing between cards is appropriate",
+      "Step 4: Verify header remains standard layout",
+      "Step 5: Verify filter tabs wrap to multiple lines if needed"
+    ],
+    "passes": true
+  },
+  {
+    "category": "style",
+    "description": "Desktop responsive layout (three columns)",
+    "steps": [
+      "Step 1: Ensure browser width > 1024px",
+      "Step 2: Verify event cards display in 3-column grid",
+      "Step 3: Verify content is centered with max-width 1200px",
+      "Step 4: Verify spacing and proportions are visually balanced"
+    ],
+    "passes": true
+  },
+  {
+    "category": "style",
+    "description": "Dark mode color scheme is correctly applied",
+    "steps": [
+      "Step 1: Switch to dark mode via theme toggle",
+      "Step 2: Verify background is dark (#0F0F1A)",
+      "Step 3: Verify cards have dark background (#16213E)",
+      "Step 4: Verify text is light (#F9FAFB)",
+      "Step 5: Verify borders are dark gray (#374151)",
+      "Step 6: Verify primary color is lighter blue (#60A5FA)",
+      "Step 7: Verify overall contrast is accessible"
+    ],
+    "passes": true
+  },
+  {
+    "category": "style",
+    "description": "Light mode color scheme is correctly applied",
+    "steps": [
+      "Step 1: Switch to light mode via theme toggle",
+      "Step 2: Verify background is light (#FAFAFA)",
+      "Step 3: Verify cards have white background (#FFFFFF)",
+      "Step 4: Verify text is dark (#1A1A2E)",
+      "Step 5: Verify borders are light gray (#E5E7EB)",
+      "Step 6: Verify primary color is blue (#3B82F6)",
+      "Step 7: Verify overall appearance is clean and modern"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Civil service exam filter with dropdown menu",
+    "steps": [
+      "Step 1: Locate '公务员' filter tab",
+      "Step 2: Click or hover on '公务员' tab",
+      "Step 3: Verify dropdown menu appears",
+      "Step 4: Verify menu shows: 全部公务员, 国考, 省考, 市考",
+      "Step 5: Click on '国考'",
+      "Step 6: Verify only national civil service exams display",
+      "Step 7: Click on '省考'",
+      "Step 8: Verify province dropdown submenu appears",
+      "Step 9: Verify submenu shows list of provinces"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Province filter for provincial civil service exams",
+    "steps": [
+      "Step 1: Click on '公务员' filter tab",
+      "Step 2: Click on '省考' option",
+      "Step 3: Verify province submenu appears",
+      "Step 4: Scroll through province list",
+      "Step 5: Verify major provinces are listed (北京, 上海, 广东, etc.)",
+      "Step 6: Click on '广东'",
+      "Step 7: Verify only Guangdong provincial exams display",
+      "Step 8: Verify breadcrumb shows: 公务员 > 省考 > 广东"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Province search within civil service filter",
+    "steps": [
+      "Step 1: Click on '公务员' filter tab",
+      "Step 2: Click on '省考' option",
+      "Step 3: Locate search input in province submenu",
+      "Step 4: Type '江' in search",
+      "Step 5: Verify only matching provinces appear (江苏, 江西)",
+      "Step 6: Type '广'",
+      "Step 7: Verify only 广东 appears",
+      "Step 8: Clear search",
+      "Step 9: Verify all provinces reappear"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "City exam filter shows only cities in selected province",
+    "steps": [
+      "Step 1: Click on '公务员' filter tab",
+      "Step 2: Click on '市考' option",
+      "Step 3: Verify message: '先选择省份'",
+      "Step 4: First select '省考' and choose '广东'",
+      "Step 5: Then click '市考'",
+      "Step 6: Verify only Guangdong cities appear (广州, 深圳)",
+      "Step 7: Click on '深圳'",
+      "Step 8: Verify only Shenzhen city exams display"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Filter breadcrumb navigation with clear buttons",
+    "steps": [
+      "Step 1: Filter to: 公务员 > 省考 > 广东",
+      "Step 2: Verify breadcrumb is visible above event list",
+      "Step 3: Verify breadcrumb shows: [公务员] > [省考] > [广东]",
+      "Step 4: Click [×] next to 广东",
+      "Step 5: Verify province is cleared, still showing 省考",
+      "Step 6: Click [×] next to 省考",
+      "Step 7: Verify subcategory is cleared, still showing 公务员",
+      "Step 8: Click clear all button if present"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "URL parameters sync with filter state",
+    "steps": [
+      "Step 1: Apply filter: 公务员 > 省考 > 广东",
+      "Step 2: Check browser URL",
+      "Step 3: Verify URL contains: ?type=exam&category=公务员&subCategory=省考&province=广东",
+      "Step 4: Add search term: '考试'",
+      "Step 5: Verify URL updates: ...&search=考试",
+      "Step 6: Copy URL",
+      "Step 7: Open URL in new tab",
+      "Step 8: Verify same filter state is applied"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Countdown number updates correctly (days calculation)",
+    "steps": [
+      "Step 1: Find an event 30 days in the future",
+      "Step 2: Verify countdown shows: '30 天'",
+      "Step 3: Verify auxiliary text shows: '剩余 4 周 2 天'",
+      "Step 4: Find event exactly 7 days away",
+      "Step 5: Verify countdown shows: '7 天'",
+      "Step 6: Verify auxiliary text shows: '剩余 1 周 0 天'",
+      "Step 7: Find event 1 day away",
+      "Step 8: Verify countdown shows: '1 天'",
+      "Step 9: Verify auxiliary text shows: '剩余 0 周 1 天'"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Past event countdown display",
+    "steps": [
+      "Step 1: Find an event that has already passed (e.g., Jan 1 if current date > Jan 1)",
+      "Step 2: Verify countdown shows: '0 天'",
+      "Step 3: Verify status badge shows: '已结束'",
+      "Step 4: Verify card has reduced opacity (0.6)",
+      "Step 5: Verify card appears in 'Ended Events' collapsed section"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Multi-day event date range display",
+    "steps": [
+      "Step 1: Find a multi-day holiday (e.g., 春节 9 days)",
+      "Step 2: Click on holiday card",
+      "Step 3: Verify modal shows date range: '2026年2月15日 - 2月23日'",
+      "Step 4: Verify duration shown: '共放假 9 天'",
+      "Step 5: Verify card shows only start date: '2月15日'"
+    ],
+    "passes": true
+  },
+  {
+    "category": "style",
+    "description": "Event card visual hierarchy and typography",
+    "steps": [
+      "Step 1: Examine event card layout",
+      "Step 2: Verify event name is prominent and largest font",
+      "Step 3: Verify countdown number is very large and bold",
+      "Step 4: Verify auxiliary info is smaller and muted color",
+      "Step 5: Verify quarter badge is small but visible",
+      "Step 6: Verify spacing between elements is balanced",
+      "Step 7: Take screenshot for visual reference"
+    ],
+    "passes": true
+  },
+  {
+    "category": "style",
+    "description": "Color consistency across UI elements",
+    "steps": [
+      "Step 1: Note primary color used in buttons",
+      "Step 2: Verify same color used in active filter tabs",
+      "Step 3: Verify same color used in progress bar",
+      "Step 4: Verify same color used in links",
+      "Step 5: Verify accent color (#EF4444) used for urgent events",
+      "Step 6: Verify success color (#10B981) used where appropriate",
+      "Step 7: Verify colors are consistent throughout app"
+    ],
+    "passes": true
+  },
+  {
+    "category": "style",
+    "description": "Border radius and card styling consistency",
+    "steps": [
+      "Step 1: Examine event card border radius (should be 16px)",
+      "Step 2: Verify modal has border radius (24px)",
+      "Step 3: Verify buttons have border radius (8-12px)",
+      "Step 4: Verify filter tabs have border radius (20px - pill shape)",
+      "Step 5: Verify search input has border radius (20px - pill shape)",
+      "Step 6: Verify border radius values are consistent with design spec"
+    ],
+    "passes": true
+  },
+  {
+    "category": "style",
+    "description": "Shadows and elevation hierarchy",
+    "steps": [
+      "Step 1: Observe event card default shadow (subtle)",
+      "Step 2: Hover over card and verify shadow increases",
+      "Step 3: Verify modal has stronger shadow for elevation",
+      "Step 4: Verify dropdown menus have appropriate shadow",
+      "Step 5: Verify shadows create clear visual hierarchy"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Custom event type icons display correctly",
+    "steps": [
+      "Step 1: Add custom event with type '生日'",
+      "Step 2: Verify event card shows 🎂 icon",
+      "Step 3: Add custom event with type '纪念日'",
+      "Step 4: Verify event card shows 💕 icon",
+      "Step 5: Add custom event with type '目标'",
+      "Step 6: Verify event card shows 🎯 icon",
+      "Step 7: Add custom event with type '其他'",
+      "Step 8: Verify event card shows 📌 icon"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "LocalStorage error handling (graceful degradation)",
+    "steps": [
+      "Step 1: Open browser DevTools",
+      "Step 2: Go to Application tab",
+      "Step 3: Set localStorage to read-only mode (if possible)",
+      "Step 4: Alternatively, use private browsing mode",
+      "Step 5: Try to favorite an event",
+      "Step 6: Verify UI still updates (shows as favorited)",
+      "Step 7: Verify no error message is shown to user",
+      "Step 8: Refresh page",
+      "Step 9: Verify favorite may or may not persist (depending on mode)",
+      "Step 10: Verify app continues to function normally"
+    ],
+    "passes": true
+  },
+  {
+    "category": "style",
+    "description": "Animation timing and easing functions",
+    "steps": [
+      "Step 1: Hover over event card",
+      "Step 2: Verify transition is smooth (not jerky)",
+      "Step 3: Estimate duration (~0.2s)",
+      "Step 4: Click card to open modal",
+      "Step 5: Verify modal fade-in is smooth (~0.15s)",
+      "Step 6: Switch theme",
+      "Step 7: Verify color transition is smooth (~0.2s)",
+      "Step 8: Verify all animations use appropriate easing"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Empty state for favorites when none exist",
+    "steps": [
+      "Step 1: Ensure no events are favorited",
+      "Step 2: Click on '收藏' filter tab",
+      "Step 3: Verify empty state message appears",
+      "Step 4: Verify message text is friendly: '还没有收藏任何事件'",
+      "Step 5: Verify illustration or icon may be present",
+      "Step 6: Verify UI remains visually balanced"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Event data completeness - all holidays present",
+    "steps": [
+      "Step 1: Navigate to homepage",
+      "Step 2: Filter to '节假日' only",
+      "Step 3: Verify 元旦 (Jan 1) is present",
+      "Step 4: Verify 春节 (Feb 15) is present",
+      "Step 5: Verify 清明节 (Apr 4) is present",
+      "Step 6: Verify 劳动节 (May 1) is present",
+      "Step 7: Verify 端午节 (Jun 19) is present",
+      "Step 8: Verify 中秋节 (Sep 25) is present",
+      "Step 9: Verify 国庆节 (Oct 1) is present",
+      "Step 10: Verify all 7 major holidays are present"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Event data completeness - major exams present",
+    "steps": [
+      "Step 1: Filter to '考试'",
+      "Step 2: Search for '教师资格'",
+      "Step 3: Verify spring and fall sessions are present",
+      "Step 4: Search for 'CPA' or '注册会计师'",
+      "Step 5: Verify professional and comprehensive stages are present",
+      "Step 6: Search for '公务员'",
+      "Step 7: Verify national and provincial exams are present",
+      "Step 8: Search for '建造师'",
+      "Step 9: Verify level 1 constructor exam is present",
+      "Step 10: Verify exam data is comprehensive"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Comprehensive user journey - from visit to favorite to custom event",
+    "steps": [
+      "Step 1: Open browser to localhost:3000",
+      "Step 2: Observe homepage loads with all events",
+      "Step 3: Read annual progress percentage",
+      "Step 4: Scroll through Q1 events",
+      "Step 5: Click on an exam card (e.g., 教师资格)",
+      "Step 6: Read modal details and motivational quote",
+      "Step 7: Click close button",
+      "Step 8: Click heart icon to favorite the exam",
+      "Step 9: Switch to dark mode",
+      "Step 10: Filter to '收藏' to see favorited exam",
+      "Step 11: Click 'Add Event' button",
+      "Step 12: Create custom event for personal goal",
+      "Step 13: Verify new event appears in timeline",
+      "Step 14: Switch back to light mode",
+      "Step 15: Verify all state persists correctly"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "SEO meta tags are correctly set",
+    "steps": [
+      "Step 1: Right-click page and select 'View Page Source'",
+      "Step 2: Find <title> tag",
+      "Step 3: Verify title is 'Timeline 2026 - 年度倒计时可视化'",
+      "Step 4: Find meta description tag",
+      "Step 5: Verify description exists and is relevant",
+      "Step 6: Find Open Graph tags (og:title, og:description)",
+      "Step 7: Verify OG tags are present for social sharing",
+      "Step 8: Find favicon link",
+      "Step 9: Verify favicon is configured"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "LCP (Largest Contentful Paint) performance check",
+    "steps": [
+      "Step 1: Open Chrome DevTools",
+      "Step 2: Go to Performance tab",
+      "Step 3: Check 'Screenshots' and 'Web Vitals' checkboxes",
+      "Step 4: Click Record button",
+      "Step 5: Refresh page (Cmd+R)",
+      "Step 6: Stop recording when page loads",
+      "Step 7: Find LCP metric in Web Vitals section",
+      "Step 8: Verify LCP is below 2.5 seconds"
+    ],
+    "passes": true
+  },
+  {
+    "category": "style",
+    "description": "Typography and font consistency",
+    "steps": [
+      "Step 1: Examine hero title font",
+      "Step 2: Verify font is bold and large",
+      "Step 3: Examine event card text",
+      "Step 4: Verify countdown number uses monospace or tabular font",
+      "Step 5: Verify body text is legible (≥16px)",
+      "Step 6: Verify line height is comfortable (1.5-1.6)",
+      "Step 7: Verify font stack falls back gracefully"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Reminder system for custom events",
+    "steps": [
+      "Step 1: Add custom event 8 days from now",
+      "Step 2: Set reminder to '1周前'",
+      "Step 3: Submit form",
+      "Step 4: Note: On the day 1 week before, system should highlight event",
+      "Step 5: Verify reminder preference is saved",
+      "Step 6: Edit event and change reminder to '不提醒'",
+      "Step 7: Verify preference is updated"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "System preference for theme detection",
+    "steps": [
+      "Step 1: Clear all localStorage data",
+      "Step 2: Set OS system preference to dark mode",
+      "Step 3: Refresh page",
+      "Step 4: Verify app starts in dark mode",
+      "Step 5: Change OS preference to light mode",
+      "Step 6: Refresh page",
+      "Step 7: Verify app switches to light mode",
+      "Step 8: Manually toggle theme",
+      "Step 9: Verify manual selection overrides system preference"
+    ],
+    "passes": true
+  },
+  {
+    "category": "style",
+    "description": "Accessibility - keyboard navigation",
+    "steps": [
+      "Step 1: Press Tab key",
+      "Step 2: Verify focus indicator is visible on first focusable element",
+      "Step 3: Continue pressing Tab to navigate through page",
+      "Step 4: Verify focus moves logically through interactive elements",
+      "Step 5: Verify filter tabs can be activated with Enter/Space",
+      "Step 6: Verify event cards can be activated with Enter",
+      "Step 7: Verify focus trap in modal when open",
+      "Step 8: Verify Tab cycles within modal elements",
+      "Step 9: Press ESC to close modal",
+      "Step 10: Verify focus returns to triggering element"
+    ],
+    "passes": true
+  }
+]
